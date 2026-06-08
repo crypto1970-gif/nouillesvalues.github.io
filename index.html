@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elvebredd - Nouille Nouille Value Version</title>
+    <style>
+        :root {
+            --bg-color: #f5f2e9;
+            --panel-bg: #fbf9f4;
+            --cell-bg: #f3dec9;
+            --cell-border: #fca396;
+            --text-dark: #4b3f3e;
+            --text-light: #807372;
+            --orange-active: #ff6838;
+            --pink-inactive: #fbc7c3;
+        }
+
+        body {
+            font-family: 'Arial Black', Gadget, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        h1 {
+            color: var(--orange-active);
+            margin-bottom: 5px;
+            font-size: 2.4rem;
+            text-align: center;
+        }
+
+        .desc {
+            font-family: Arial, sans-serif;
+            color: var(--text-light);
+            font-style: italic;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .calculator {
+            background-color: var(--panel-bg);
+            border: 4px solid #fff;
+            border-radius: 40px;
+            width: 100%;
+            max-width: 950px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+            box-sizing: border-box;
+        }
+
+        /* SCOREBOARD */
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fefdfb;
+            padding: 15px 35px;
+            border-radius: 35px;
+            margin-bottom: 30px;
+            border: 2px solid #f1ece2;
+        }
+
+        .score {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #3d3d3d;
+            min-width: 120px;
+        }
+        #scoreLeft { text-align: left; }
+        #scoreRight { text-align: right; }
+
+        .status-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .titles-zone {
+            display: flex;
+            gap: 25px;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .status-bar {
+            background: #e5dad2;
+            height: 14px;
+            width: 280px;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .status-fill {
+            background: var(--orange-active);
+            height: 100%;
+            width: 50%;
+            transition: width 0.3s ease;
+        }
+
+        #tradeStatus {
+            background: #ded7cb;
+            padding: 8px 25px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-align: center;
+            max-width: 450px;
+            line-height: 1.3;
+        }
+
+        /* GRILLES */
+        .trade-zone {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .grid-9 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 42%;
+            box-sizing: border-box;
+        }
+
+        .cell {
+            background-color: var(--cell-bg);
+            aspect-ratio: 1;
+            border-radius: 20px;
+            border: 4px solid var(--cell-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.15s;
+        }
+
+        .cell:hover {
+            background-color: #ebd1ba;
+            transform: scale(1.02);
+        }
+
+        .cell .plus {
+            font-size: 3.5rem;
+            color: #fff;
+            font-weight: 900;
+        }
+
+        .center-vs {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #3d3d3d;
+            width: 16%;
+            text-align: center;
+        }
+
+        /* IMAGES ET VALUES DANS LES CELLS */
+        .pet-in-cell {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .pet-img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        .pet-name-display {
+            font-size: 0.65rem;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            text-align: center;
+            position: absolute;
+            top: 6px;
+            width: 90%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-dark);
+        }
+
+        .pet-v {
+            position: absolute;
+            bottom: 6px;
+            background: rgba(255,255,255,0.95);
+            color: var(--orange-active);
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+            border: 1px solid var(--cell-border);
+        }
+
+        .cell-remove {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #ff4747;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 10;
+        }
+
+        .cell:hover .cell-remove {
+            display: flex;
+        }
+
+        /* OPTIONNEL RECOMMENDED */
+        .switch-container {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 25px;
+            gap: 12px;
+            font-family: Arial, sans-serif;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .toggle-btn {
+            display: flex;
+            background: var(--pink-inactive);
+            border-radius: 25px;
+            padding: 4px;
+            cursor: pointer;
+            width: 150px;
+            position: relative;
+        }
+
+        .toggle-opt {
+            flex: 1;
+            text-align: center;
+            padding: 7px 0;
+            color: #fff;
+            z-index: 2;
+            font-weight: 900;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 71px;
+            background: linear-gradient(90deg, #ff7640, #ff4c2b);
+            border-radius: 22px;
+            transition: transform 0.2s ease;
+            z-index: 1;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* MODAL POPUP */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center; align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            border-radius: 28px;
+            width: 90%; max-width: 600px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            border: 4px solid var(--cell-bg);
+        }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title { font-size: 1.3rem; color: var(--text-dark); }
+        .close-modal { font-size: 1.8rem; cursor: pointer; color: #bbb; }
+
+        .pet-selector-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 12px; max-height: 400px; overflow-y: auto;
+        }
+
+        .select-card {
+            background-color: var(--panel-bg);
+            border: 2px solid #eaddd3;
+            border-radius: 16px;
+            padding: 10px;
+            display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; transition: all 0.15s;
+        }
+
+        .select-card:hover {
+            background-color: var(--cell-bg);
+            border-color: var(--cell-border);
+        }
+
+        .select-card img { width: 55px; height: 55px; object-fit: contain; }
+
+        .select-name {
+            font-size: 0.7rem; font-family: Arial, sans-serif; font-weight: bold;
+            text-align: center; margin-top: 6px; color: var(--text-dark);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+        }
+
+        .select-val {
+            font-size: 0.7rem; font-family: Arial, sans-serif; font-weight: bold;
+            color: var(--orange-active); margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐸 NOUILLE NOUILLE VALUE 🍜</h1>
+    <div class="desc">Le clone officiel d'Elvebredd avec l'indice boursier de la Bullfrog sacrée</div>
+
+    <div class="calculator">
+        
+        <div class="score-board">
+            <div class="score" id="scoreLeft">0</div>
+            
+            <div class="status-center">
+                <div class="titles-zone">
+                    <span>YOUR OFFER</span>
+                    <span>|</span>
+                    <span>THEIR OFFER</span>
+                </div>
+                <div class="status-bar">
+                    <div class="status-fill" id="statusBarFill"></div>
+                </div>
+                <div id="tradeStatus">FAIR</div>
+            </div>
+
+            <div class="score" id="scoreRight">0</div>
+        </div>
+
+        <div class="trade-zone">
+            <div class="grid-9" id="gridLeft"></div>
+            <div class="center-vs" id="centerDiff">0</div>
+            <div class="grid-9" id="gridRight"></div>
+        </div>
+
+        <div class="switch-container">
+            <span>RECOMMENDED</span>
+            <div class="toggle-btn" id="valueToggle">
+                <div class="toggle-slider"></div>
+                <div class="toggle-opt">Shark</div>
+                <div class="toggle-opt">Frost</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal" id="petModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Select a Pet</div>
+                <span class="close-modal" id="closeModal">&times;</span>
+            </div>
+            <div class="pet-selector-grid" id="modalGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Images officielles intégrées et économie fixée sur la Bullfrog à 1.0 !
+        const availablePets = [
+            { id: "bullfrog", name: "Nouille Nouille ✨", img: "https://images.wikidex.md/thumb/f/f3/latest/20220422171542/Bullfrog_Adopt_Me%21.png/250px-Bullfrog_Adopt_Me%21.png", value: 1.0 },
+            { id: "mbat", name: "Mega Bat Dragon", img: "https://static.wikia.nocookie.net/adoptme/images/e/ee/Bat_Dragon.png", value: 4.0 },
+            { id: "mshadow", name: "Mega Shadow Dragon", img: "https://static.wikia.nocookie.net/adoptme/images/a/a7/Shadow_Dragon.png", value: 2.75 },
+            { id: "bat", name: "Bat Dragon", img: "https://static.wikia.nocookie.net/adoptme/images/e/ee/Bat_Dragon.png", value: 0.5 },
+            { id: "shadow", name: "Shadow Dragon", img: "https://static.wikia.nocookie.net/adoptme/images/a/a7/Shadow_Dragon.png", value: 0.3 },
+            { id: "giraffe", name: "Giraffe", img: "https://static.wikia.nocookie.net/adoptme/images/2/29/Giraffe.png", value: 0.25 },
+            { id: "frost", name: "Frost Dragon", img: "https://static.wikia.nocookie.net/adoptme/images/1/1b/Frost_Dragon.png", value: 0.18 },
+            { id: "owl", name: "Owl", img: "https://static.wikia.nocookie.net/adoptme/images/5/53/Owl.png", value: 0.14 },
+            { id: "parrot", name: "Parrot", img: "https://static.wikia.nocookie.net/adoptme/images/c/c5/Parrot.png", value: 0.11 },
+            { id: "evil", name: "Evil Unicorn", img: "https://static.wikia.nocookie.net/adoptme/images/d/d4/Evil_Unicorn.png", value: 0.09 },
+            { id: "crow", name: "Crow", img: "https://static.wikia.nocookie.net/adoptme/images/2/24/Crow.png", value: 0.08 },
+            { id: "hedgehog", name: "Hedgehog", img: "https://static.wikia.nocookie.net/adoptme/images/c/ca/Hedgehog.png", value: 0.04 },
+            { id: "arctic", name: "Arctic Reindeer", img: "https://static.wikia.nocookie.net/adoptme/images/b/bc/Arctic_Reindeer.png", value: 0.03 },
+            { id: "turtle", name: "Turtle", img: "https://static.wikia.nocookie.net/adoptme/images/4/42/Turtle.png", value: 0.015 },
+            { id: "cow", name: "Cow", img: "https://static.wikia.nocookie.net/adoptme/images/a/a3/Cow.png", value: 0.012 },
+            { id: "kangaroo", name: "Kangaroo", img: "https://static.wikia.nocookie.net/adoptme/images/4/47/Kangaroo.png", value: 0.009 }
+        ];
+
+        let leftGridState = Array(9).fill(null);
+        let rightGridState = Array(9).fill(null);
+        let activeTarget = { side: null, index: null };
+
+        function initGrids() {
+            renderGrid('Left', leftGridState);
+            renderGrid('Right', rightGridState);
+            setupModalList();
+            updateScores();
+        }
+
+        function renderGrid(side, stateArray) {
+            const gridElement = document.getElementById(`grid${side}`);
+            gridElement.innerHTML = '';
+
+            stateArray.forEach((pet, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                if (pet === null) {
+                    cell.innerHTML = '<span class="plus">+</span>';
+                    cell.onclick = () => openSelector(side, index);
+                } else {
+                    cell.innerHTML = `
+                        <div class="pet-in-cell">
+                            <span class="cell-remove" onclick="event.stopPropagation(); removePet('${side}', ${index});">&times;</span>
+                            <span class="pet-name-display">${pet.name}</span>
+                            <img class="pet-img" src="${pet.img}" alt="${pet.name}" onerror="this.src='https://images.wikidex.md/thumb/f/f3/latest/20220422171542/Bullfrog_Adopt_Me%21.png/250px-Bullfrog_Adopt_Me%21.png'">
+                            <span class="pet-v">${pet.value.toFixed(3).replace(/\.?0+$/, '')}</span>
+                        </div>
+                    `;
+                }
+                gridElement.appendChild(cell);
+            });
+        }
+
+        function setupModalList() {
+            const modalGrid = document.getElementById('modalGrid');
+            modalGrid.innerHTML = '';
+
+            availablePets.forEach(pet => {
+                const card = document.createElement('div');
+                card.className = 'select-card';
+                card.innerHTML = `
+                    <img src="${pet.img}" alt="${pet.name}" onerror="this.src='https://images.wikidex.md/thumb/f/f3/latest/20220422171542/Bullfrog_Adopt_Me%21.png/250px-Bullfrog_Adopt_Me%21.png'">
+                    <div class="select-name">${pet.name}</div>
+                    <div class="select-val">${pet.value}</div>
+                `;
+                card.onclick = () => selectPetForCell(pet);
+                modalGrid.appendChild(card);
+            });
+        }
+
+        function openSelector(side, index) {
+            activeTarget.side = side;
+            activeTarget.index = index;
+            document.getElementById('petModal').style.display = 'flex';
+        }
+
+        function selectPetForCell(pet) {
+            if (activeTarget.side === 'Left') {
+                leftGridState[activeTarget.index] = pet;
+            } else {
+                rightGridState[activeTarget.index] = pet;
+            }
+            document.getElementById('petModal').style.display = 'none';
+            initGrids();
+        }
+
+        function removePet(side, index) {
+            if (side === 'Left') {
+                leftGridState[index] = null;
+            } else {
+                rightGridState[index] = null;
+            }
+            initGrids();
+        }
+
+        function updateScores() {
+            let totalLeft = leftGridState.reduce((sum, pet) => sum + (pet ? pet.value : 0), 0);
+            let totalRight = rightGridState.reduce((sum, pet) => sum + (pet ? pet.value : 0), 0);
+
+            const formatNum = (num) => num % 1 === 0 ? num : num.toFixed(3).replace(/\.?0+$/, '');
+
+            document.getElementById('scoreLeft').innerText = formatNum(totalLeft);
+            document.getElementById('scoreRight').innerText = formatNum(totalRight);
+
+            const diff = totalLeft - totalRight;
+            document.getElementById('centerDiff').innerText = formatNum(Math.abs(diff));
+
+            const fill = document.getElementById('statusBarFill');
+            const statusLabel = document.getElementById('tradeStatus');
+
+            if (totalLeft === 0 && totalRight === 0) {
+                fill.style.width = "50%";
+                statusLabel.innerText = "FAIR";
+                statusLabel.style.backgroundColor = "#ded7cb";
+            } else {
+                const percentage = (totalLeft / (totalLeft + totalRight)) * 100;
+                fill.style.width = `${percentage}%`;
+
+                // Logique des blagues et messages en fonction des scores !
+                if (Math.abs(totalLeft - totalRight) < 0.005) {
+                    statusLabel.innerText = "FAIR (Équilibre parfait de nouilles)";
+                    statusLabel.style.backgroundColor = "#9ac2c9";
+                } else if (totalLeft > totalRight) {
+                    // Tu proposes trop
+                    if (diff > 0.5) {
+                        statusLabel.innerText = "🚨 TU TE FAIS ARNAQUER DES NOUILLES !";
+                        statusLabel.style.backgroundColor = "#d9381e";
+                    } else {
+                        statusLabel.innerText = "LOSE (Léger déficit de nouilles)";
+                        statusLabel.style.backgroundColor = "#feaa39";
+                    }
+                } else {
+                    // Tu gagnes le trade
+                    if (Math.abs(diff) > 0.5) {
+                        statusLabel.innerText = "😈 TU ES EN TRAIN DE TERRORISER LE MARCHÉ DES NOUILLES NOUILLES !";
+                        statusLabel.style.backgroundColor = "#1b9aaa";
+                    } else {
+                        statusLabel.innerText = "WIN (Bénéfice de nouilles approuvé)";
+                        statusLabel.style.backgroundColor = "#6cb0c4";
+                    }
+                }
+            }
+        }
+
+        document.getElementById('closeModal').onclick = () => {
+            document.getElementById('petModal').style.display = 'none';
+        };
+
+        window.onclick = (event) => {
+            const modal = document.getElementById('petModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        initGrids();
+    </script>
+</body>
+</html>
